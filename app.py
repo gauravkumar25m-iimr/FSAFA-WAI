@@ -33,10 +33,12 @@ MANUAL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'USER_MAN
 @st.cache_data
 def companies(): return pd.read_csv('companies.csv')
 @st.cache_data(ttl=3600, show_spinner=False)
+def _market(sym):
+    import yf_data; return yf_data.market(sym)   # raises on failure -> failures are never cached
 def get_market(sym):
-    try:
-        import yf_data; return yf_data.market(sym)
+    try: return _market(sym)
     except Exception as e: return dict(name=sym, price=None, mcap=None, sector=None, industry=None, err=str(e))
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_yahoo_fs(sym):
     import yf_data; return yf_data.statements(sym)
@@ -98,6 +100,8 @@ with st.sidebar:
         st.caption("Not required. The dashboard pulls live statements from Yahoo Finance. Upload two consecutive consolidated NSE integrated-filing XMLs only if you want filing-grade figures to override Yahoo.")
         files = st.file_uploader("Two consecutive years", type=['xml'], accept_multiple_files=True)
         st.markdown("NSE: nseindia.com → Companies Listing → Financial Results → Consolidated, Annual → *Integrated Filing (Financials)* XBRL link (repeat for the prior year). Prowess (CMIE) can export the same statements to Excel for cross-checking; menu names vary by version.")
+    with st.expander("💹 Market cap override (optional)"):
+        mcap_in = st.number_input("Market cap (₹ crore)", min_value=0.0, value=None, placeholder="Only if live fetch fails", key="mc_ov")
     st.markdown("---")
     st.download_button("📘 Download user manual", MANUAL, "Credit_Dashboard_User_Manual.md", "text/markdown", key="dl_side", use_container_width=True)
     if st.button("🔄 Refresh live data", use_container_width=True): st.cache_data.clear(); st.rerun()
@@ -115,7 +119,8 @@ if not sym:
     st.stop()
 
 # ------------------------------------------------------------------ data load
-mk = get_market(sym); mcap = mk.get('mcap')
+mk = get_market(sym); mcap = mcap_in or mk.get('mcap')
+if not mcap: st.warning(f"Live market cap unavailable from Yahoo ({mk.get('err', 'no data')}). Altman Z (listed manufacturer) needs it – enter it in the sidebar under 'Market cap override' or press 🔄 Refresh.")
 parsed, src = [], ''
 if len(files or []) >= 2:
     try:
@@ -176,13 +181,14 @@ with tabs[0]:
     st.markdown("**Long-term solvency (repayment capacity & leverage)**")
     for k in ['dscr', 'icr', 'nde', 'de', 'ffod']: row(M[k], k)
     section("2 · Distress scores", ['zpp', 'z', 'ohl'], M, "Altman Z″ is the primary score for non-manufacturers; Ohlson converts to a default probability.")
-    st.markdown("#### 3 · Benford analysis (NSE filings)")
+    st.markdown("#### 3 · Benford analysis")
     if bf:
         b1, b2 = st.columns([3, 2])
         fg = go.Figure([go.Bar(x=list(range(1, 10)), y=bf['actual'], name='Actual', marker_color='#2e6da4'), go.Scatter(x=list(range(1, 10)), y=bf['expected'], name='Benford', mode='lines+markers', line=dict(color='#c0392b'))])
         fg.update_layout(height=250, margin=dict(l=0, r=0, t=10, b=0), yaxis_tickformat='.0%', xaxis=dict(dtick=1, title='Leading digit'), legend=dict(orientation='h')); b1.plotly_chart(fg, use_container_width=True)
         b2.metric("Numbers tested (N)", bf['n']); b2.caption(f"KS {bf['ks']:.4f} vs cut-off {bf['cutoff']:.4f} → **{'FAIL – investigate' if bf['fail'] else 'PASS'}** · MAD {bf['mad']:.4f} ({bf['mad_class']})")
         b2.caption("All reported statement line items across the years loaded (duplicates removed). Anomaly detector, not proof of fraud.")
+        st.download_button("📥 Download Benford data (Excel)", core.benford_excel(bf, f"{sym} · {src}"), f"Benford_{sym}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_bf")
         row(M['bf'], 'bf')
     else: st.info("Too few numbers available for a reliable Benford test.")
     section("4 · Earnings quality (accruals)", ['sloan', 'bsa', 'cfa'], M, "Lecture logic: both BS and CF accruals high ⇒ serious concern; one high ⇒ investigate (Session 7-8).")

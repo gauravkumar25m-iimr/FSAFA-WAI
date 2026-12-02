@@ -94,3 +94,7 @@ Edit the table of scenarios (Base, Mild downside, Severe downside, Upside): reve
 - *"Could not fetch live data"* – click **🔄 Refresh**, try another company, or upload the two NSE XML files.
 - *A metric shows n/a* – the source did not report an input; open its **ⓘ** to see which.
 - *Nothing in Debt Sizing/Wizard* – covenant boxes are intentionally blank; fill them in.
+
+## 6. Benford data download and market cap
+- Under **Benford analysis** click **📥 Download Benford data (Excel)**: the workbook has *Test summary*, *Digit analysis* (counts, shares, cumulative differences) and *Data used* (every number tested with source, line item, period and leading digit).
+- **Market cap** (needed for Altman Z) is fetched live from Yahoo. If it fails, a warning shows the reason; enter the value manually in the sidebar under **💹 Market cap override** or press **🔄 Refresh**.

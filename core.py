@@ -237,19 +237,22 @@ def shi(M):
 
 # ----------------------------------------------------------------------------- Benford (lecture procedure)
 SKIP = ('Ratio', 'Coverage', 'PerShare', 'Earnings', 'FaceValue', 'Percentage', 'NumberOf', 'ScripCode')
-def benford_values(vals):
-    """Lecture procedure on a list of numbers (first digits of |value|, duplicates removed)."""
-    digs, seen = [], set()
-    for v in vals:
+def benford_values(items):
+    """Lecture procedure. items: list of (source, line item, period, value) tuples (or plain numbers).
+    First digit of |value|; values < 1,000 and duplicates removed. Returns result dict incl. the exact table used."""
+    rows, seen = [], set()
+    for it in items:
+        src, item, per, v = it if isinstance(it, (tuple, list)) else ('', '', '', it)
         v = abs(float(v))
         if v < 1000 or round(v) in seen: continue
-        seen.add(round(v)); digs.append(int(str(int(round(v)))[0]))
-    n = len(digs)
+        seen.add(round(v)); rows.append((src, item, per, v, int(str(int(round(v)))[0])))
+    n = len(rows)
     if n < 30: return None
-    act = np.array([digs.count(d) for d in range(1, 10)]) / n
+    table = pd.DataFrame(rows, columns=['Source', 'Line item', 'Period', 'Absolute value (₹)', 'Leading digit'])
+    cnt = np.array([(table['Leading digit'] == d).sum() for d in range(1, 10)]); act = cnt / n
     exp = np.log10(1 + 1/np.arange(1, 10))
     ks = float(np.max(np.abs(np.cumsum(act) - np.cumsum(exp)))); cut = 1.36/math.sqrt(n); mad = float(np.mean(np.abs(act-exp)))
-    return dict(n=n, actual=act, expected=exp, ks=ks, cutoff=cut, mad=mad, fail=ks > cut,
+    return dict(n=n, counts=cnt, actual=act, expected=exp, ks=ks, cutoff=cut, mad=mad, fail=ks > cut, table=table,
                 mad_class='Close' if mad <= .006 else 'Acceptable' if mad <= .012 else 'Marginal' if mad <= .015 else 'Non-conformity')
 
 def benford(parsed_list):
@@ -259,8 +262,27 @@ def benford(parsed_list):
             if any(s in tag for s in SKIP): continue
             c = pr['ctx'].get(cid); k = (c['e'] if c else None, round(abs(v)))
             if k in seen: continue
-            seen.add(k); out.append(v)
+            seen.add(k); out.append(('NSE XML', tag, str(c['e']) if c else '', v))
     return benford_values(out)
+
+def benford_excel(bf, label=''):
+    """Excel workbook (bytes) with the exact data and calculations behind the Benford test."""
+    import io
+    d = pd.DataFrame({'Leading digit': range(1, 10), 'Count': bf['counts'], 'Actual %': bf['actual'], 'Benford expected %': bf['expected']})
+    d['Difference'] = d['Actual %'] - d['Benford expected %']; d['Cumulative actual'] = d['Actual %'].cumsum(); d['Cumulative Benford'] = d['Benford expected %'].cumsum()
+    d['|Cum. difference|'] = (d['Cumulative actual'] - d['Cumulative Benford']).abs()
+    summ = pd.DataFrame([('Company / source', label), ('Numbers tested (N)', bf['n']), ('KS statistic = max |cum. actual − cum. Benford|', bf['ks']), ('Cut-off = 1.36 / √N (5% level)', bf['cutoff']),
+                         ('Result', 'FAIL – investigate' if bf['fail'] else 'PASS'), ('MAD (mean absolute deviation of digit shares)', bf['mad']), ('MAD conformity class (Nigrini)', bf['mad_class']),
+                         ('Rules', 'Leading digit of |value|; values below ₹1,000 and duplicate values excluded; ratios/per-share items excluded for XML.'),
+                         ('Caution', 'Anomaly detector, not proof of manipulation.')], columns=['Item', 'Value'])
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine='openpyxl') as w:
+        summ.to_excel(w, sheet_name='Test summary', index=False); d.to_excel(w, sheet_name='Digit analysis', index=False); bf['table'].to_excel(w, sheet_name='Data used', index=False)
+        for sh, widths in {'Test summary': (52, 60), 'Digit analysis': (14,) * 8, 'Data used': (14, 60, 14, 22, 14)}.items():
+            for k, wd in zip('ABCDEFGH', widths): w.sheets[sh].column_dimensions[k].width = wd
+        for r in range(2, 11): 
+            for c in 'CDEFGH': w.sheets['Digit analysis'][f'{c}{r}'].number_format = '0.00%'
+    return buf.getvalue()
 
 # ----------------------------------------------------------------------------- Debt sizing (LP = Excel Solver)
 def size_debt(cfads, r, dscr, icr=None, allow_neg_amort=True, existing_ds=None):

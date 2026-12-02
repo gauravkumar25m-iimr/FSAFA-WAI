@@ -3,11 +3,29 @@ import pandas as pd
 from core import CR
 
 def market(sym):
+    """Market data. Tries fast_info (most reliable), then price x shares, then .info. Raises if market cap cannot be obtained."""
     import yfinance as yf
-    info = yf.Ticker(sym + '.NS').info or {}
-    mc = info.get('marketCap')
-    return dict(name=info.get('longName') or sym, price=info.get('currentPrice') or info.get('regularMarketPrice'),
-                mcap=mc/CR if mc else None, sector=info.get('sector'), industry=info.get('industry'))
+    t = yf.Ticker(sym + '.NS'); mc = price = shares = None; name, sector, errs = sym, None, []
+    try:
+        fi = t.fast_info
+        g = lambda *ks: next((fi[k] for k in ks if k in fi and fi[k]), None)
+        mc = g('marketCap', 'market_cap'); price = g('lastPrice', 'last_price'); shares = g('shares')
+    except Exception as e: errs.append(f"fast_info: {e}")
+    if not price:
+        try: price = float(t.history(period='5d')['Close'].dropna().iloc[-1])
+        except Exception as e: errs.append(f"history: {e}")
+    info = {}
+    try: info = t.info or {}
+    except Exception as e: errs.append(f"info: {e}")
+    name = info.get('longName') or name; sector = info.get('sector')
+    mc = mc or info.get('marketCap'); price = price or info.get('currentPrice') or info.get('regularMarketPrice'); shares = shares or info.get('sharesOutstanding')
+    if not mc and price and shares: mc = price * shares
+    if not mc:
+        try:
+            sh = t.get_shares_full(start=None); mc = price * float(sh.dropna().iloc[-1]) if price is not None and sh is not None and len(sh) else None
+        except Exception as e: errs.append(f"shares: {e}")
+    if not mc: raise RuntimeError('; '.join(errs) or 'Yahoo returned no market capitalisation')
+    return dict(name=name, price=price, mcap=mc / CR, sector=sector, industry=info.get('industry'))
 
 def statements(sym):
     """Two latest annual years from Yahoo -> (current, prior) fin dicts. Best-effort field mapping."""
@@ -36,7 +54,8 @@ def statements(sym):
         f['capex'] = abs(g(cf, ['Capital Expenditure'], i))
         f['noa'] = (f['ta'] - f['liquid'] - f['nc_inv']) - (f['tl'] - f['debt'])
         return f
-    raw = [float(v) for df in (bs, fi, cf) for v in df.values.flatten() if pd.notna(v)]  # every reported number, all years -> Benford
+    raw = [(nm, str(ix), str(getattr(c, 'date', lambda: c)()), float(df.loc[ix, c])) for nm, df in (('Balance Sheet', bs), ('Income Statement', fi), ('Cash Flow', cf))
+           for ix in df.index for c in df.columns if pd.notna(df.loc[ix, c])]  # every reported number, all years -> Benford
     return one(0), one(1), str(bs.columns[0].date()), str(bs.columns[1].date()), raw
 
 def search(q):
