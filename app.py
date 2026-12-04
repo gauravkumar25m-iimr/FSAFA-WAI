@@ -109,11 +109,12 @@ with st.sidebar:
     with st.expander("💹 Market cap override (optional)"):
         mcap_in = st.number_input("Market cap (₹ crore)", min_value=0.0, value=None, placeholder="Only if live fetch fails", key="mc_ov")
     st.markdown("---")
+    st.caption("Build 2026-12-04 · tabs isolated · input-safe")
     st.download_button("📘 Download user manual", MANUAL, "Credit_Dashboard_User_Manual.md", "text/markdown", key="dl_side", use_container_width=True)
     if st.button("🔄 Refresh live data", use_container_width=True): st.cache_data.clear(); st.rerun()
 
 st.markdown("""<div class='hero'><h1>🏦 Credit Analyst Solvency Dashboard</h1><p>Can this company service its debt? Solvency, distress, earnings quality and debt capacity in one screen.</p>
-<div class='chips'><span>🛡️ Solvency Health Index</span><span>📉 Distress scores</span><span>🔍 Benford test</span><span>🧮 Debt sizing</span><span>🎭 Scenarios</span><span>🧭 Loan wizard</span></div></div>""", unsafe_allow_html=True)
+</div>""", unsafe_allow_html=True)
 
 if not sym:
     left, right = st.columns([1, 1.15])
@@ -173,6 +174,7 @@ with st.container(border=True):
     pf = go.Figure(go.Bar(x=list(S['pillars'].values()), y=list(S['pillars'].keys()), orientation='h', marker_color=[COL[core.band(v)] for v in S['pillars'].values()], text=[f"{v:.0f}" for v in S['pillars'].values()]))
     pf.update_layout(height=190, margin=dict(l=0, r=10, t=10, b=0), xaxis=dict(range=[0, 100]), yaxis=dict(autorange='reversed')); g3.plotly_chart(pf, use_container_width=True)
 
+st.markdown("##### 👇 Choose a module")
 tabs = st.tabs(["📊 Overview", "🏗️ Debt Sizing", "🎭 Scenario Analysis", "🌡️ Sensitivity Analysis", "🧭 Loan Wizard"])
 
 # ------------------------------------------------------------------ overview
