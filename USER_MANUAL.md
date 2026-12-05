@@ -11,7 +11,7 @@
 3. Read the **Solvency Health Index (SHI)** and the **KPI cards**, then the Watch-list and Strengths on the **Overview** tab.
 4. Use **Debt Sizing**, **Scenario Analysis**, **Sensitivity Analysis** and **Loan Wizard** for the lending decision.
 
-Every section has an **ⓘ** icon beside its title. Click it for the purpose, how to use the section, the basis of prefilled values, the method and how to interpret results. Click outside the box (or press Esc) to close it.
+Every section has a **Guide** (ⓘ) button beside its title. Click it for the purpose, how to use the section, the basis of prefilled values, the method and how to interpret results. Click outside the box (or press Esc) to close it.
 
 ## 2. Sidebar
 - **Company:** search by name or symbol. If a company is not listed, choose *Use “XYZ” as NSE symbol*.
@@ -22,11 +22,11 @@ Every section has an **ⓘ** icon beside its title. Click it for the purpose, ho
 
 ## 3. Overview tab
 - **Header:** company, ticker, financial year, data source, reporting basis, refresh time.
-- **SHI gauge and pillar scores:** SHI is 0–100; **Adverse < 40, Decent 40–75, Excellent ≥ 75**. Click ⓘ for every weight, score and contribution.
+- **SHI gauge and pillar scores:** SHI is 0–100; **Adverse < 40, Decent 40–75, Excellent ≥ 75**. Click **Details** for every weight, score and contribution.
 - **KPI cards:** Altman Z″, Ohlson probability of distress, cash-flow accrual ratio, debt/equity, interest coverage, ROCE, and basic and diluted EPS (₹ per share).
 - **Sections:** 1 Solvency (short term then long term) · 2 Distress scores · 3 Benford screen · 4 Earnings quality · 5 Profitability and DuPont.
-- **Each metric row:** value with a status tag (**Adverse / Decent / Excellent**), a score bar and the ranges. **ⓘ** shows the formula, the substituted calculation, every input value and the ranges. **⚙** opens the threshold editor.
-- Status colours: green = Excellent, blue = Decent, red = Adverse, grey = not available. A text label always accompanies the colour.
+- **Each metric row:** value with a status tag (**Adverse / Decent / Excellent**), a score bar and the ranges. **Info** (ⓘ) shows the formula, the substituted calculation, every input value and the ranges. **Limits** (⚙) opens the threshold editor.
+- Status colours: green = Excellent, orange = Decent, red = Adverse, grey = not available. A text label always accompanies the colour.
 
 ### 3.1 Custom thresholds (⚙)
 Each metric has an Adverse limit and an Excellent limit; Decent is the range between them. For *higher-is-better* metrics (e.g. DSCR) Adverse must be lower than Excellent; for *lower-is-better* metrics (e.g. net debt/EBITDA) Adverse must be higher than Excellent. Invalid limits are rejected and the defaults stay in force. Changes update the classification, the score and the SHI immediately, are marked **CUSTOM**, apply only to the selected company and profile in this session, and can be undone with **Restore defaults**.
