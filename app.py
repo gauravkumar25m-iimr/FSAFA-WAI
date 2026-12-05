@@ -1,10 +1,21 @@
 import os, traceback
 import numpy as np, pandas as pd, streamlit as st, plotly.graph_objects as go
 import core
+st.set_page_config(page_title="Credit Desk | Solvency Dashboard", layout="wide")
+def _versions():
+    out = {'core.py': getattr(core, 'VERSION', 1)}
+    for name, fn in (('yf_data.py', 'yf_data'), ('guide.py', 'guide')):
+        try: out[name] = getattr(__import__(fn), 'VERSION', 1)
+        except Exception: out[name] = 0
+    return out
+_v = _versions(); _old = [k for k, v in _v.items() if v < 2]
+if _old:
+    st.error("Some project files in your repository are out of date: **" + ", ".join(_old) + "**. app.py (v2.3) needs the matching versions of ALL files. "
+             "Replace every file in the repository with the contents of the latest zip (app.py, core.py, yf_data.py, guide.py, companies.csv, USER_MANUAL.md, requirements.txt, render.yaml), commit, and let the app redeploy.")
+    st.stop()
 from core import GEN, CAP, fmt
 from guide import INFO
 
-st.set_page_config(page_title="Credit Desk | Solvency Dashboard", layout="wide")
 NAVY, TEAL, AMBER = '#0b2545', '#1b6f8a', '#b7791f'
 COL = {'Excellent': '#1b7a43', 'Decent': '#d9822b', 'Adverse': '#b3392f', 'N/A': '#8a94a0'}
 STC = {'Excellent': 'green', 'Decent': 'orange', 'Adverse': 'red', 'N/A': 'gray'}
@@ -121,7 +132,7 @@ with st.sidebar:
     if st.button("Refresh live data", use_container_width=True): st.cache_data.clear(); st.rerun()
     st.markdown("<div class='sbh'>Resources</div>", unsafe_allow_html=True)
     st.download_button("Download user manual", MANUAL, "Credit_Dashboard_User_Manual.md", "text/markdown", key="dl_side", use_container_width=True)
-    st.caption("Build 2026-12-05 · v2.2")
+    st.caption("Build 2026-12-05 · v2.3")
 
 st.markdown("<div class='hero'><h1>Credit Analyst Solvency Dashboard</h1><p>Can this company service its debt? Solvency, distress, earnings quality and debt capacity in one view.</p></div>", unsafe_allow_html=True)
 

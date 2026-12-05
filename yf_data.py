@@ -2,6 +2,7 @@
 import re, datetime as dt
 import numpy as np, pandas as pd
 from core import CR, NONCURRENCY, BENFORD_METHOD
+VERSION = 2
 
 # ---- Benford whitelist: canonical accounting concept -> aliases in preference order (first available alias is the only one used)
 LEAF = {

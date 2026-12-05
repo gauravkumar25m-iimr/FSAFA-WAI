@@ -1,4 +1,5 @@
 """Contextual guidance shown in the (i) pop-ups. Plain strings (Markdown)."""
+VERSION = 2
 INFO = {}
 INFO['overview'] = """
 **A. Purpose** – A one-screen credit health check of the selected company: can it service its debt, is it drifting towards distress, and can its earnings be trusted?
