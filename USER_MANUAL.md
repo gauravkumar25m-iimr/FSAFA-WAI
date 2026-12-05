@@ -1,100 +1,96 @@
 # Credit Analyst Solvency Dashboard — User Manual
 
 **Who is it for?** A credit analyst deciding whether credit can be extended to a listed Indian (non-financial) company.
-**What does it tell you?** How solvent the company is (short and long term), whether it shows distress, whether its earnings can be trusted, how profitable it is, how much debt its cash flows can carry, and whether a specific loan (amount + tenure) looks serviceable.
+**What does it answer?** How solvent is the company (short and long term)? Is it drifting towards distress? Can its earnings be trusted? How much debt can its cash flows carry? Is a specific loan (amount and tenor) serviceable?
 
 ---
 
-## 1. Quick start (2 minutes)
-1. In the **left sidebar**, type a name in **Find a company** (e.g. "NTPC") and pick it from **Matching companies**.
-2. Wait a few seconds while live statements are fetched from Yahoo Finance.
-3. Read the **Solvency Health Index** at the top, then scroll through the **Overview** tab.
-4. Use the other tabs for debt sizing, stress tests and the loan wizard.
+## 1. Quick start
+1. In the sidebar, type a company name or NSE symbol under **Company** and pick it from **Matching companies**.
+2. Wait a few seconds while live statements are fetched from Yahoo Finance. No files are needed.
+3. Read the **Solvency Health Index (SHI)** and the **KPI cards**, then the Watch-list and Strengths on the **Overview** tab.
+4. Use **Debt Sizing**, **Scenario Analysis**, **Sensitivity Analysis** and **Loan Wizard** for the lending decision.
 
-No files are needed. XML upload is optional (see step 4).
+Every section has an **ⓘ** icon beside its title. Click it for the purpose, how to use the section, the basis of prefilled values, the method and how to interpret results. Click outside the box (or press Esc) to close it.
 
-## 2. Step-by-step
+## 2. Sidebar
+- **Company:** search by name or symbol. If a company is not listed, choose *Use “XYZ” as NSE symbol*.
+- **Analysis settings – Threshold profile:** *General*, or *Capital-intensive* (utilities, power, infrastructure, telecom) which relaxes leverage and coverage limits.
+- **Data – Upload NSE XML filings (optional):** upload two consecutive consolidated integrated-filing XML files to override Yahoo with filing-grade figures. NSE: nseindia.com → Companies Listing → Financial Results → Consolidated, Annual → Integrated Filing (Financials) XBRL link; repeat for the prior year.
+- **Market capitalisation override:** use only if the live market cap fails (needed for Altman Z).
+- **Refresh live data** clears cached data. **Download user manual** saves this guide.
 
-### Step 1 – Choose the company
-- **🔎 Find a company:** type a company name or NSE symbol (e.g. "Bharat Forge", "NTPC") in the sidebar box.
-- **📋 Matching companies:** a dropdown of matches appears (built-in list plus live Yahoo search). Select your company.
-- If the company is not listed, choose the last entry, *Use “XYZ” as NSE symbol*.
-- **🔄 Refresh live data:** clears the one-hour cache and re-fetches.
-- Banks, NBFCs and insurers are not supported (different statement structure).
+## 3. Overview tab
+- **Header:** company, ticker, financial year, data source, reporting basis, refresh time.
+- **SHI gauge and pillar scores:** SHI is 0–100; **Adverse < 40, Decent 40–75, Excellent ≥ 75**. Click ⓘ for every weight, score and contribution.
+- **KPI cards:** Altman Z″, Ohlson probability of distress, cash-flow accrual ratio, debt/equity, interest coverage, ROCE, and basic and diluted EPS (₹ per share).
+- **Sections:** 1 Solvency (short term then long term) · 2 Distress scores · 3 Benford screen · 4 Earnings quality · 5 Profitability and DuPont.
+- **Each metric row:** value with a status tag (**Adverse / Decent / Excellent**), a score bar and the ranges. **ⓘ** shows the formula, the substituted calculation, every input value and the ranges. **⚙** opens the threshold editor.
+- Status colours: green = Excellent, blue = Decent, red = Adverse, grey = not available. A text label always accompanies the colour.
 
-### Step 2 – Choose the threshold profile
-- **General:** default Adverse/Decent/Excellent ranges.
-- **Capital-intensive:** relaxed leverage/coverage ranges for utilities, power, infrastructure, telecom.
-Changing it recalculates every status and the index.
+### 3.1 Custom thresholds (⚙)
+Each metric has an Adverse limit and an Excellent limit; Decent is the range between them. For *higher-is-better* metrics (e.g. DSCR) Adverse must be lower than Excellent; for *lower-is-better* metrics (e.g. net debt/EBITDA) Adverse must be higher than Excellent. Invalid limits are rejected and the defaults stay in force. Changes update the classification, the score and the SHI immediately, are marked **CUSTOM**, apply only to the selected company and profile in this session, and can be undone with **Restore defaults**.
 
-### Step 3 – Read the header
-- Company name, price, market cap and the **data source** (Yahoo live, or NSE XML).
-- **Solvency Health Index (SHI)** (0–100): **Adverse < 40 · Decent 40–75 · Excellent ≥ 75**. Click **ⓘ** to see every weight, score and contribution.
-- The bar chart shows the five pillar scores: Short-term solvency, Long-term solvency, Distress, Earnings quality, Profitability.
-- A red note means the Excellent band was capped (Altman Z″ in distress, Ohlson probability > 25%, or Benford failed).
+### 3.2 Benford first-digit screen
+- **What is tested:** leading digits of leaf-level rupee line items only. Totals and roll-ups (total assets, current assets, gross profit, EBITDA, net income, free cash flow, working capital), reconciliation lines and non-currency fields (share counts, ratios, per-share figures) are excluded. Different labels for the same economic item are counted once per period (first available alias).
+- **Periods:** quarterly statements where the source provides them; annual statements only for years that end before the quarterly window, so no period is counted twice. Nothing is duplicated or invented.
+- **Shown:** valid observations (N), periods covered and date range, accounting concepts, number of excluded items, KS statistic vs the 1.36/√N cut-off, MAD and chi-square.
+- **Chart:** observed frequency (percentage printed on each bar) against the Benford expectation (red line).
+- **Caution:** if N < 100 a warning appears and the test is left out of the SHI. Benford analysis is an anomaly screen, **not proof of fraud or manipulation**.
+- **Download Benford data (Excel):** summary, methodology, digit analysis, every observation used, and every excluded item with the reason.
 
-### Step 4 – (Optional) Upload NSE XML filings
-Open **Optional: upload NSE XML filings** in the sidebar. Upload **two consecutive years** of the company's *consolidated* integrated-filing XML. They override Yahoo with filing-grade figures.
-How to get them: nseindia.com → Companies Listing → Financial Results → select company, *Consolidated*, *Annual* → **Integrated Filing (Financials)** → XBRL link. Repeat for the previous year. (Prowess can export the same statements to Excel for cross-checking; menu names vary by version.)
+### 3.3 Earnings quality and adjusted CFI
+Ratios: Sloan, balance-sheet accrual and cash-flow accrual. Cash-flow accrual = [net income − (CFO + CFI)] ÷ average net operating assets, with CFI signed (outflows negative).
+Reported CFI can include movements in liquid funds, fixed deposits and marketable securities. Open **Cash-flow accrual: adjusted CFI** and enter the net treasury-investment flow (outflow negative, redemption positive). CFI then becomes *operating capex & M&A CFI* = reported CFI − treasury flow, the ratio is labelled **(adjusted)**, and a reconciliation of reported and adjusted CFI is shown. The data sources do not separate treasury and strategic investments reliably, so **no adjustment is made unless you enter one**.
 
-### Step 5 – Overview tab (in this order)
-1. **Solvency** – *Short-term*: Current ratio, Time-adjusted current ratio, Operating cash-flow ratio, Defensive interval, Cash conversion efficiency. *Long-term*: DSCR, Interest coverage, Net debt/EBITDA, Debt/Equity, FFO/Debt.
-2. **Distress scores** – Altman Z″ (primary for non-manufacturers), Altman Z (needs market cap), Ohlson O-score converted to probability of distress.
-3. **Benford analysis** – first-digit test on all reported numbers. KS above the cut-off (1.36/√N) = pattern deviates; it flags *where to look*, it is not proof of fraud.
-4. **Earnings quality** – Sloan ratio, balance-sheet accrual ratio, cash-flow accrual ratio. High on both accrual ratios = serious concern; high on one = investigate.
-5. **Profitability** – PAT, PAT growth, PAT margin, ROCE, EPS growth and a 5-step DuPont (tax burden × interest burden × EBIT margin × asset turnover × equity multiplier).
+### 3.4 EPS
+Reported basic and diluted EPS (₹ per share) are shown with the period. If the source provides none, EPS is *calculated* as net income to ordinary shareholders ÷ weighted-average shares and labelled as calculated. Closing shares are never used. If neither is possible the card shows N/A with the reason.
 
-**How to read each row:** metric name · value with a coloured subscript (**Adverse / Decent / Excellent**) · a score bar with the three ranges · **ⓘ**. Click **ⓘ** to see the formula, the numbers substituted, every input value, the ranges, the score and the weight.
-The **Watch-list** and **Strengths** boxes at the top of the tab summarise the Adverse and best metrics.
+## 4. Debt Sizing tab
+Finds the maximum debt the cash flows can carry under your covenants.
+1. **CFO source:** *Company-reported* or *Enter manually* (₹ crore). A manual value overrides the reported CFO for the whole dashboard (all ratios, schedules and the SHI recalculate); a banner shows the reported figure for comparison.
+2. **Interest rate** (prefilled: latest finance cost ÷ average borrowings, or an 8% default if unavailable), **DSCR covenant** (required), **ICR covenant** (optional) – covenants start blank.
+3. **CFADS table:** enter cash flow available for debt service for t = 1…n, or click *Prefill* (CFO used × (1 + growth)^t; growth defaults to 5%). Use the **＋** row to add periods.
+4. Results: optimum debt, comparison with existing borrowings, the **binding constraint**, the repayment schedule and a chart.
+A note under each input says whether the value is **Reported**, **Calculated**, an **Assumption** or **Manual**.
 
-### Step 6 – Debt Sizing tab
-Finds the **maximum debt the company's cash flows can support** (same method as the Excel Solver sheet).
-1. Enter the **interest rate** (pre-filled with the company's effective rate – change it to the proposed rate).
-2. Enter the **DSCR covenant** (required) and, optionally, the **ICR covenant**.
-3. Enter **CFADS (cash flow available for debt service)** for t = 1, 2 … n in the table. Use the **＋ row** at the bottom to add periods. Shortcut: set *CFADS growth* and *Periods*, then click **Pre-fill from company CFO**.
-4. Tick **Allow negative amortisation** only if principal may be negative in a weak year (as in the Excel sheet).
-5. Read the **optimum debt size**, the repayment schedule (opening balance, interest, principal, debt service, closing balance, period DSCR and ICR) and the chart.
-Interpretation: if the optimum debt is below the proposed loan, the cash flows cannot support it at those covenants.
+## 5. Scenario Analysis tab
+Edit the shock table (revenue %, EBITDA margin in percentage points, interest rate in basis points, working-capital hit as % of CFO). The base is the latest reported year. The shocks are illustrative assumptions, not forecasts. Each scenario recomputes DSCR, ICR, net debt/EBITDA, Altman Z″, Ohlson probability and the SHI.
 
-### Step 7 – Scenario Analysis tab
-Edit the table of scenarios (Base, Mild downside, Severe downside, Upside): revenue change %, EBITDA-margin change (percentage points), interest-rate change (bps), working-capital hit on CFO %. Add rows with ＋. The dashboard re-computes DSCR, ICR, Net debt/EBITDA, Altman Z″, Ohlson probability and the **SHI** for each scenario. Look for the scenario where the band turns Adverse.
+## 6. Sensitivity Analysis tab
+- **Heat map:** the chosen output for combinations of **EBITDA change (% versus the latest year, revenue unchanged)** and **interest-rate shock (basis points on borrowings)**.
+- **Tornado chart:** change in SHI points when one assumption is shocked alone (revenue ±10%, EBITDA margin ±2 percentage points, rate +200/−100 bps, working-capital hit 20%/none). Red = downside, green = upside; longer bars matter more.
 
-### Step 8 – Sensitivity Analysis tab
-- Choose an output metric (SHI, DSCR, ICR, Net debt/EBITDA, Altman Z″). The **heatmap** shows it for combinations of EBITDA change (−40% … +20%) and interest-rate shock (−100 … +500 bps).
-- The **tornado chart** shows which single driver (revenue, margin, rate, working capital) moves the SHI most.
+## 7. Loan Wizard tab
+1. Enter amount, tenure, rate and CFADS growth. Amount (₹1,000 cr) and tenure (7 years) are placeholders; the rate is calculated from reported data; growth (3%) is an assumption.
+2. Enter your covenants (minimum DSCR, minimum ICR, maximum net debt/EBITDA).
+3. Check **existing principal due per year** (prefilled as reported borrowings ÷ 10 – an assumption, replace it with the actual maturity schedule).
+4. The **result panel** appears directly under the inputs: **green = acceptable, amber = constrained, red = adverse**, with the maximum supportable loan, requested amount, binding constraint, pro-forma DSCR/ICR/leverage and year-1 debt-service headroom. Below it: the pass/fail checks and the maximum loan allowed by each covenant.
 
-### Step 9 – Loan Wizard tab
-1. Enter **loan amount (₹ crore)**, **tenure (years)**, **interest rate** and expected **CFADS growth**.
-2. Enter the **existing annual principal repayments** (default = borrowings ÷ 10; replace with the real maturity profile).
-3. Enter your **covenants**: minimum DSCR, minimum ICR, maximum Net debt/EBITDA. (Checks run only after all three are filled.)
-4. Read the verdict – **Recommend approval**, **Approve with conditions**, or **Do not disburse as proposed** – and the checklist (SHI not Adverse, Z″ not in distress, pro-forma DSCR/ICR/Net debt-EBITDA, loan within debt capacity, Benford pass). If declined, the maximum supportable amount is shown.
-
-## 3. Metric guide (short)
+## 8. Metric guide
 | Metric | Meaning |
 |---|---|
-| Current / Time-adjusted current ratio | Short-term assets (haircut for slow receivables/inventory) vs short-term liabilities |
-| OCF ratio, Cash conversion | Is profit turning into cash? |
-| Defensive interval | Days the company can pay costs from liquid assets |
-| DSCR | Cash flow ÷ (interest + principal repaid) |
+| Current / time-adjusted current ratio | Short-term assets (with haircuts for slow receivables and inventory) against short-term liabilities |
+| OCF ratio, cash conversion | Is profit turning into cash? |
+| Defensive interval | Days costs can be paid from liquid assets |
+| DSCR | CFADS ÷ (interest + principal repaid) |
 | ICR | EBIT ÷ interest |
-| Net debt/EBITDA, Debt/Equity, FFO/Debt | Leverage and internal-fund coverage |
-| Altman Z″, Ohlson | Statistical distress / default probability |
-| Sloan, BS & CF accruals | Share of profit that is non-cash |
-| Benford | Digit-pattern anomaly test |
+| Net debt / EBITDA, debt/equity, FFO/debt | Leverage and internal funds against debt |
+| Altman Z″, Z; Ohlson | Statistical distress scores / default probability |
+| Sloan, balance-sheet and cash-flow accruals | Share of profit that is non-cash |
+| Benford | Digit-pattern anomaly screen |
 | ROCE, PAT margin, DuPont | Profitability and its drivers |
 
-## 4. Limitations
-- Yahoo Finance data can be incomplete or differ slightly from NSE filings; unavailable metrics show *n/a* and the index re-weights the rest. Use the XML override for filing-grade work.
-- Thresholds and SHI weights are analyst judgement, not regulatory standards.
+## 9. Limitations
+- Yahoo Finance data can be incomplete or differ slightly from NSE filings; unavailable metrics show *N/A* and the SHI re-weights the rest. Use the XML override for filing-grade work.
+- Thresholds and SHI weights are analyst judgement, not regulatory standards, and have not been back-tested against defaults.
 - Benford and accrual ratios are screening tools, not proof of manipulation.
-- DSCR uses gross repayments, which can understate coverage for firms that routinely refinance.
-- This tool supports, and does not replace, credit judgement.
+- DSCR uses gross repayments, which understates coverage for firms that routinely refinance.
+- Yahoo usually provides only a few quarters of data, so the Benford sample may be small (a warning is shown).
+- The tool supports, and does not replace, credit judgement. It is not designed for banks, NBFCs or insurers.
 
-## 5. Troubleshooting
-- *"Could not fetch live data"* – click **🔄 Refresh**, try another company, or upload the two NSE XML files.
-- *A metric shows n/a* – the source did not report an input; open its **ⓘ** to see which.
-- *Nothing in Debt Sizing/Wizard* – covenant boxes are intentionally blank; fill them in.
-
-## 6. Benford data download and market cap
-- Under **Benford analysis** click **📥 Download Benford data (Excel)**: the workbook has *Test summary*, *Digit analysis* (counts, shares, cumulative differences) and *Data used* (every number tested with source, line item, period and leading digit).
-- **Market cap** (needed for Altman Z) is fetched live from Yahoo. If it fails, a warning shows the reason; enter the value manually in the sidebar under **💹 Market cap override** or press **🔄 Refresh**.
+## 10. Troubleshooting
+- *Live data could not be fetched:* press **Refresh live data**, try another company, or upload two NSE XML files.
+- *A metric shows N/A:* the source did not report an input; open its ⓘ to see which.
+- *Debt Sizing / Loan Wizard show only a prompt:* covenant boxes are intentionally blank; fill them in.
+- *A section shows “could not be displayed”:* open **Technical details** inside it and share the text when asking for help.
