@@ -1,10 +1,9 @@
 """Contextual guidance shown in the (i) pop-ups. Plain strings (Markdown)."""
-VERSION = 2
 INFO = {}
 INFO['overview'] = """
 **A. Purpose** – A one-screen credit health check of the selected company: can it service its debt, is it drifting towards distress, and can its earnings be trusted?
 
-**B. How to use** – Read the Solvency Health Index (SHI) and KPI cards first, then the *Watch-list* (adverse metrics) and *Strengths*. Scroll through the five blocks: solvency, distress, Benford screen, earnings quality, profitability. Click **Info** beside any metric for its formula and the numbers used, and **Limits** to change its Adverse / Excellent limits.
+**B. How to use** – Read the Solvency Health Index (SHI) and KPI cards first, then the *Watch-list* (adverse metrics) and *Strengths*. Scroll through the five blocks: solvency, distress, Benford screen, earnings quality, profitability. Click **ⓘ** beside any metric for its formula and the numbers used, and **⚙** to change its Adverse / Excellent limits.
 
 **C. Basis of values** – All figures are *company-reported* amounts (₹ crore) from Yahoo Finance (live) or from the NSE XML files you upload, for the two latest financial years. Ratios, scores and the SHI are *calculated* from them. The threshold limits and SHI weights are *default analyst assumptions* that you can override. Market capitalisation is fetched live (or typed in the sidebar).
 
@@ -106,5 +105,5 @@ INFO['wizard'] = """
 **E. Interpretation** – Green = all checks pass; amber = constrained (reduce amount or tighten structure); red = adverse (fails several checks or no capacity).
 """
 INFO['thresholds'] = """
-Each metric has **Adverse**, **Decent** and **Excellent** zones. Use **Limits** to change the Adverse and Excellent limits; Decent is the range between them. For *higher-is-better* metrics Adverse < Excellent; for *lower-is-better* metrics Adverse > Excellent. Invalid or overlapping limits are rejected. Changes apply to the selected company and profile in this session and update the score and SHI immediately.
+Each metric has **Adverse**, **Decent** and **Excellent** zones. Use ⚙ to change the Adverse and Excellent limits; Decent is the range between them. For *higher-is-better* metrics Adverse < Excellent; for *lower-is-better* metrics Adverse > Excellent. Invalid or overlapping limits are rejected. Changes apply to the selected company and profile in this session and update the score and SHI immediately.
 """

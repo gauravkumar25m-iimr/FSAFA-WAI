@@ -1,24 +1,13 @@
 import os, traceback
 import numpy as np, pandas as pd, streamlit as st, plotly.graph_objects as go
 import core
-st.set_page_config(page_title="Credit Desk | Solvency Dashboard", layout="wide")
-def _versions():
-    out = {'core.py': getattr(core, 'VERSION', 1)}
-    for name, fn in (('yf_data.py', 'yf_data'), ('guide.py', 'guide')):
-        try: out[name] = getattr(__import__(fn), 'VERSION', 1)
-        except Exception: out[name] = 0
-    return out
-_v = _versions(); _old = [k for k, v in _v.items() if v < 2]
-if _old:
-    st.error("Some project files in your repository are out of date: **" + ", ".join(_old) + "**. app.py (v2.3) needs the matching versions of ALL files. "
-             "Replace every file in the repository with the contents of the latest zip (app.py, core.py, yf_data.py, guide.py, companies.csv, USER_MANUAL.md, requirements.txt, render.yaml), commit, and let the app redeploy.")
-    st.stop()
 from core import GEN, CAP, fmt
 from guide import INFO
 
+st.set_page_config(page_title="Credit Desk | Solvency Dashboard", layout="wide")
 NAVY, TEAL, AMBER = '#0b2545', '#1b6f8a', '#b7791f'
-COL = {'Excellent': '#1b7a43', 'Decent': '#d9822b', 'Adverse': '#b3392f', 'N/A': '#8a94a0'}
-STC = {'Excellent': 'green', 'Decent': 'orange', 'Adverse': 'red', 'N/A': 'gray'}
+COL = {'Excellent': '#1b7a43', 'Decent': '#1f6f9a', 'Adverse': '#b3392f', 'N/A': '#8a94a0'}
+STC = {'Excellent': 'green', 'Decent': 'blue', 'Adverse': 'red', 'N/A': 'gray'}
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 html, body, [class*="css"], .stMarkdown, button, input, textarea {font-family:'Inter',sans-serif !important}
@@ -28,7 +17,6 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {font-family:'I
 section[data-testid="stSidebar"]{background:#f3f6fa;border-right:1px solid #dbe3ec}
 section[data-testid="stSidebar"] h1{color:#0b2545;font-weight:700;font-size:1.35rem}
 .sbh{font-size:.68rem;letter-spacing:.09em;color:#5b6b7d;font-weight:700;margin:.9rem 0 .2rem;text-transform:uppercase}
-div[data-testid="stPopover"] button{padding:.25rem .5rem;white-space:nowrap}
 .stButton>button,.stDownloadButton>button{border-radius:6px;border:1px solid #1b4a6b;color:#0b2545;font-weight:600;background:#fff}
 .stButton>button:hover,.stDownloadButton>button:hover{background:#0b2545;color:#fff}
 .stTabs [data-baseweb="tab-list"]{gap:2px;border-bottom:1px solid #d5dde6}
@@ -83,13 +71,10 @@ def prov(kind, text):
     cls = {'Reported': 'p-rep', 'Calculated': 'p-calc', 'Assumption': 'p-asm', 'Manual': 'p-man', 'Carried forward': 'p-car'}[kind]
     st.markdown(f"<div class='prov'><span class='pill {cls}'>{kind.upper()}</span>{text}</div>", unsafe_allow_html=True)
 def title_row(title, sub, key, level=3):
-    a, b = st.columns([7, 1.3])
+    a, b = st.columns([30, 1.2])
     a.markdown(f"{'#' * level} {title}")
-    with pop(b, "Guide", ":material/info:", "ⓘ Guide"): st.markdown(INFO[key])
+    with b.popover("ⓘ"): st.markdown(INFO[key])
     if sub: st.markdown(f"<div class='sub'>{sub}</div>", unsafe_allow_html=True)
-def pop(cont, label, icon, fallback):
-    try: return cont.popover(label, icon=icon, use_container_width=True)
-    except TypeError: return cont.popover(fallback, use_container_width=True)
 def style_fig(fig, title, xt=None, yt=None, h=330):
     fig.update_layout(title=dict(text=title, x=0, font=dict(size=15, color=NAVY)), height=h, margin=dict(l=10, r=10, t=50, b=10), font=dict(family='Inter, sans-serif', size=12, color='#14213d'),
                       plot_bgcolor='#ffffff', paper_bgcolor='#ffffff', legend=dict(orientation='h', y=-0.22))
@@ -132,7 +117,7 @@ with st.sidebar:
     if st.button("Refresh live data", use_container_width=True): st.cache_data.clear(); st.rerun()
     st.markdown("<div class='sbh'>Resources</div>", unsafe_allow_html=True)
     st.download_button("Download user manual", MANUAL, "Credit_Dashboard_User_Manual.md", "text/markdown", key="dl_side", use_container_width=True)
-    st.caption("Build 2026-12-05 · v2.3")
+    st.caption("Build 2026-12-05 · v2")
 
 st.markdown("<div class='hero'><h1>Credit Analyst Solvency Dashboard</h1><p>Can this company service its debt? Solvency, distress, earnings quality and debt capacity in one view.</p></div>", unsafe_allow_html=True)
 
@@ -223,12 +208,12 @@ def detail(m):
         if m.get('custom'): st.warning(f"Custom limits in use. Defaults: Adverse {fmt(m['def_adv'], m['kind'])}, Excellent {fmt(m['def_exc'], m['kind'])}.")
     if m['note']: st.info(m['note'])
 def row(m):
-    col = COL[m['status']]; c1, c2, c3, c4, c5 = st.columns([2.7, 1.8, 2.7, 1.15, 1.15])
+    col = COL[m['status']]; c1, c2, c3, c4, c5 = st.columns([3.4, 2.1, 3.2, .45, .45])
     c1.markdown(f"<b>{m['name']}</b>{' <span class=pill style=background:#6b3fa0>CUSTOM</span>' if m.get('custom') else ''}", unsafe_allow_html=True)
     c2.markdown(f"<span class='val'>{fmt(m['value'], m['kind'])}</span><sub style='color:{col};font-weight:700'> {m['status']}</sub>", unsafe_allow_html=True)
     if m['score'] is not None: c3.markdown(f"<div class='bar'><div style='width:{m['score']:.0f}%;background:{col}'></div></div><span class='small'>{m.get('range', '')}</span>", unsafe_allow_html=True)
-    with pop(c4, "Limits", ":material/settings:", "⚙ Limits"): thr_editor(m)
-    with pop(c5, "Info", ":material/info:", "ⓘ Info"): detail(m)
+    with c4.popover("⚙"): thr_editor(m)
+    with c5.popover("ⓘ"): detail(m)
 def block(title, keys, sub=None, info=None):
     if info: title_row(title, sub, info, 4)
     else:
@@ -250,11 +235,11 @@ sc = S['score']
 with st.container(border=True):
     g1, g2, g3 = st.columns([1.2, 2.2, 2.6])
     fig = go.Figure(go.Indicator(mode='gauge+number', value=sc, number={'suffix': ' / 100', 'font': {'size': 30}},
-        gauge={'axis': {'range': [0, 100]}, 'bar': {'color': COL[S['status']]}, 'steps': [{'range': [0, 40], 'color': '#f2d9d6'}, {'range': [40, 75], 'color': '#fbe6cc'}, {'range': [75, 100], 'color': '#d3e8da'}]}))
+        gauge={'axis': {'range': [0, 100]}, 'bar': {'color': COL[S['status']]}, 'steps': [{'range': [0, 40], 'color': '#f2d9d6'}, {'range': [40, 75], 'color': '#d9e7f1'}, {'range': [75, 100], 'color': '#d3e8da'}]}))
     fig.update_layout(height=190, margin=dict(l=10, r=10, t=10, b=0)); g1.plotly_chart(fig, use_container_width=True)
-    t, i = g2.columns([5, 1.6])
+    t, i = g2.columns([8, 1])
     t.markdown(f"##### Solvency Health Index &nbsp;<span style='color:{COL[S['status']]}'>● {S['status']}</span>", unsafe_allow_html=True)
-    with pop(i, "Details", ":material/info:", "ⓘ Details"):
+    with i.popover("ⓘ"):
         st.markdown("### Solvency Health Index (SHI)\n**SHI = Σ wᵢ·scoreᵢ ÷ Σ wᵢ** over available metrics. Each metric is scored 0–100 by linear interpolation between its worst, Adverse, Excellent and best anchors (Adverse edge = 40, Excellent edge = 75).")
         wt = pd.DataFrame([(m['pillar'], m['name'], m['weight'], None if m['score'] is None else round(m['score']), None if m['score'] is None else round(m['weight']*m['score']/100, 2)) for m in M.values() if m['weight']], columns=['Pillar', 'Metric', 'Weight', 'Score', 'Contribution'])
         st.dataframe(wt, hide_index=True, use_container_width=True)
@@ -333,7 +318,7 @@ def tab_overview():
     for key in ['patg', 'pm', 'roce', 'epsg']: row(M[key])
     st.markdown("**DuPont analysis (5-step):** ROE = tax burden × interest burden × EBIT margin × asset turnover × equity multiplier")
     for key in ['roe', 'tb', 'ib', 'em_', 'ato', 'emu']: row(M[key])
-    st.caption("Use Limits beside any metric to adjust its Adverse and Excellent limits; Info shows its calculation.")
+    st.caption("Use ⚙ beside any metric to adjust its Adverse and Excellent limits; ⓘ shows its calculation. " + INFO['thresholds'].split('Use ⚙')[0])
 
 eff_raw = abs(cur['fin']) / ((cur['debt'] + pri['debt']) / 2) if (cur['debt'] + pri['debt']) else None
 eff = safe(eff_raw, .01, .25, .08); eff_ok = eff_raw is not None and abs(eff - eff_raw) < 1e-12

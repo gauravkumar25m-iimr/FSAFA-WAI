@@ -5,7 +5,6 @@ from datetime import date
 import numpy as np, pandas as pd
 from scipy.optimize import linprog
 
-VERSION = 2
 CR = 1e7  # NSE integrated filings are in rupees -> crore
 X = '{http://www.xbrl.org/2003/instance}'
 XD = 'http://xbrl.org/2006/xbrldi'
